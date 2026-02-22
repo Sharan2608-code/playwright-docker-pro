@@ -1,0 +1,26 @@
+name: SDET E2E Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Build Docker Image
+      run: docker build -t sdet-pro-image .
+
+    - name: Run E2E Tests in Docker
+      # We use 'docker run' but ensure it exits with an error code if tests fail
+      run: docker run --rm sdet-pro-image pytest -v
+      
+    - name: Notify Success
+      if: success()
+      run: echo "🚀 All layers (UI, API, DB) verified successfully in CI!"
